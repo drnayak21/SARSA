@@ -1,18 +1,19 @@
-"""Take one random step from the center of a three-by-three room."""
+"""Run one random episode using the same rules as the browser playtest."""
+from src.sarsa.playtest import Room
 
-import random
 
-moves = {
-    "up": (-1, 0),
-    "down": (1, 0),
-    "left": (0, -1),
-    "right": (0, 1),
-}
+def run_episode():
+    room = Room()
+    while room.status == "playing":
+        start = room.position
+        room.step()
+        print(f"Start: {start} | Action: {room.action}")
+        if room.blocked:
+            print("Blocked by wall")
+        print(f"Finish: {room.position} | Reward: {room.reward} | Total: {room.total}")
+    return room.status == "won", room.turn, room.total
 
-row, column = 1, 1
-action = random.choice(list(moves))
-row_change, column_change = moves[action]
-print(f"Start: {(row, column)} | Action: {action}")
-row += row_change
-column += column_change
-print(f"Finish: {(row, column)}")
+
+if __name__ == "__main__":
+    won, turns, score = run_episode()
+    print(f"Game over. Won: {won} | Turns: {turns} | Score: {score}")

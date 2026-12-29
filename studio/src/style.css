@@ -1,0 +1,16 @@
+@tailwind utilities;
+* {box-sizing:border-box}
+body {margin:0;background:#151916;color:#ebece3;font:16px system-ui,sans-serif}
+main {max-width:1040px;margin:auto;padding:24px clamp(16px,4vw,56px)}
+header {display:flex;align-items:center;gap:16px;border-bottom:1px solid #42483d;padding-bottom:18px}
+header b {letter-spacing:.13em} header span,dt,label {color:#bac0b2}
+h1 {font-size:clamp(32px,5vw,56px);letter-spacing:-.05em;margin:36px 0 24px}
+section {background:#20261f;border:1px solid #41493d;border-radius:12px;padding:20px}
+h2 {font-size:18px;margin:0 0 16px}.board {display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:18px}
+.board div {aspect-ratio:1.4;display:grid;place-content:center;text-align:center;background:#3c453a;border-radius:4px}
+.board .exit {outline:1px dashed #c0bd93;outline-offset:-5px}
+.board strong,p[role=status] {color:#ffd184}.board strong {font-size:32px}
+button,select {background:#30392d;color:inherit;border:1px solid #65705e;border-radius:6px;padding:9px 16px;font:inherit}
+button {cursor:pointer}button:first-child {background:#ffd184;color:#241c0f}button:disabled {opacity:.45;cursor:default}
+label,dl div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+dl div {border-bottom:1px solid #41493d;padding:10px 0}dd {margin:0;font-family:monospace}
