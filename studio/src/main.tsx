@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./style.css";
 
 type Room = {
-  position: number[]; goal: number[]; turn: number; limit: number;
+  frame: string | null; observation: unknown; actions: string[]; turn: number; limit: number | null;
   action: string | null; blocked: boolean; reward: number; total: number; status: string;
 };
 
@@ -14,14 +14,17 @@ function Studio() {
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [env, setEnv] = useState("grid");
+  const [choices, setChoices] = useState<Record<string,string>>({grid:"Grid room"});
+  const [report, setReport] = useState<{check:string;level:string;detail:string}[]>([]);
   const pending = useRef(false);
 
-  async function command(kind: "reset" | "step") {
+  async function command(kind: "reset" | "step", key = env) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     try {
-      const query = kind === "step" && action !== "random" ? "?action=" + action : "";
+      const query = kind === "reset" ? "?environment=" + encodeURIComponent(key) : kind === "step" && action !== "random" ? "?action=" + encodeURIComponent(action) : "";
       const response = await fetch("/api/rooms/" + id + "/" + kind + query, {method: "POST"});
       if (!response.ok) throw Error((await response.json()).detail);
       const next: Room = await response.json();
@@ -38,6 +41,7 @@ function Studio() {
   }
 
   useEffect(() => {
+    fetch("/api/environments").then(r => r.json()).then(setChoices).catch(e => setError(String(e)));
     void command("reset");
     const close = () => navigator.sendBeacon("/api/rooms/" + id + "/close");
     window.addEventListener("pagehide", close);
@@ -55,29 +59,35 @@ function Studio() {
     <header><b>SARSA</b><span>Local studio</span></header>
     <h1>Browser playtest</h1>
     <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
-      <section><h2>Grid room</h2><div className="board" aria-label="Three by three room">
-        {Array.from({length:9}, (_, i) => {
-          const point = [Math.floor(i/3), i%3].join(",");
-          const player = point === room?.position.join(",");
-          const goal = point === room?.goal.join(",");
-          return <div key={i} title={point} className={goal ? "exit" : ""}>
-            {player && <strong aria-label="Agent">●</strong>}{goal && <small>EXIT</small>}
-          </div>;
-        })}
-      </div>
+      <section><label>Environment<select aria-label="Environment" value={env} disabled={busy || running} onChange={e => {
+        const key = e.target.value;
+        setEnv(key); setAction("random"); setRoom(null); setReport([]); void command("reset", key);
+      }}>{Object.entries(choices).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+      <div className="preview">{room?.frame
+        ? <img alt="Current environment frame" src={room.frame}/>
+        : <pre>{JSON.stringify(room?.observation ?? null, null, 2)}</pre>}</div>
       <div className="flex flex-wrap gap-2">
         <button disabled={!canStep || running} onClick={() => void command("step")}>Step</button>
         <button disabled={!running && !canStep} onClick={() => setRunning(!running)}>{running ? "Pause" : "Run"}</button>
         <button disabled={busy} onClick={() => {setRunning(false); void command("reset");}}>Reset</button>
       </div></section>
-      <section><h2>Move inspector</h2><label>Action<select value={action} disabled={running || busy} onChange={e => setAction(e.target.value)}>
-        {["random","up","down","left","right"].map(a => <option key={a}>{a}</option>)}
+      <section><h2>Move inspector</h2><label>Action<select aria-label="Action" value={action} disabled={running || busy} onChange={e => setAction(e.target.value)}>
+        {["random", ...(room?.actions ?? [])].map(a => <option key={a}>{a}</option>)}
       </select></label>
-      <dl>{Object.entries({"Position": room?.position.join(", "), "Last action":room?.action,
-        "Turn":room && room.turn + " / " + room.limit, "Reward":room?.reward,
+      <dl>{Object.entries({"Observation": JSON.stringify(room?.observation), "Last action":room?.action,
+        "Turn":room && room.turn + (room.limit ? " / " + room.limit : ""), "Reward":room?.reward,
         "Episode return":room?.total, "Status":room?.status}).map(([key,value]) =>
         <div key={key}><dt>{key}</dt><dd>{value ?? "—"}</dd></div>)}</dl>
       <p role="status">{room?.blocked && "Blocked by wall"} {room?.status === "won" && "Exit reached"}</p>
+      <button disabled={busy || running} onClick={async () => {
+        setBusy(true);
+        try {
+          const response = await fetch("/api/doctor?environment=" + encodeURIComponent(env));
+          if (!response.ok) throw Error("Doctor request failed");
+          setReport(await response.json());
+        } catch (e) {setError(String(e));} finally {setBusy(false);}
+      }}>Run Environment Doctor</button>
+      {report.length > 0 && <ul>{report.map(r => <li key={r.check}><b>{r.check} · {r.level}</b><br/>{r.detail}</li>)}</ul>}
       {error && <p role="alert">{error}</p>}</section>
     </div></main>;
 }

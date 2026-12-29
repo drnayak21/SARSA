@@ -14,3 +14,7 @@ button,select {background:#30392d;color:inherit;border:1px solid #65705e;border-
 button {cursor:pointer}button:first-child {background:#ffd184;color:#241c0f}button:disabled {opacity:.45;cursor:default}
 label,dl div {display:flex;align-items:center;justify-content:space-between;gap:12px}
 dl div {border-bottom:1px solid #41493d;padding:10px 0}dd {margin:0;font-family:monospace}
+.preview {min-height:150px;margin:18px 0;display:grid;place-items:center;background:#151916;border-radius:6px;overflow:hidden}
+.preview img {width:100%;height:auto;display:block;max-height:400px;object-fit:contain}
+dd {overflow-wrap:anywhere;text-align:right;min-width:0}
+li {margin-bottom:10px;overflow-wrap:anywhere}
