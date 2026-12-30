@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Logo } from "./components/brand/Logo";
+import { ThemeToggle } from "./components/layout/ThemeToggle";
+import { HeroScene } from "./components/viz/HeroScene";
+import { LineChart, type ChartPoint } from "./components/viz/LineChart";
+import "./styles.css";
 import "./style.css";
 
 type Room = {
@@ -17,6 +22,7 @@ function Studio() {
   const [env, setEnv] = useState("grid");
   const [choices, setChoices] = useState<Record<string,string>>({grid:"Grid room"});
   const [report, setReport] = useState<{check:string;level:string;detail:string}[]>([]);
+  const [returns, setReturns] = useState<ChartPoint[]>([]);
   const pending = useRef(false);
 
   async function command(kind: "reset" | "step", key = env) {
@@ -29,6 +35,8 @@ function Studio() {
       if (!response.ok) throw Error((await response.json()).detail);
       const next: Room = await response.json();
       setRoom(next);
+      const point = { x: next.turn, y: next.total };
+      setReturns(points => kind === "reset" ? [point] : [...points, point]);
       setError("");
       if (next.status !== "playing") setRunning(false);
     } catch (err) {
@@ -56,12 +64,19 @@ function Studio() {
 
   const canStep = room?.status === "playing" && !busy;
   return <main>
-    <header><b>SARSA</b><span>Local studio</span></header>
-    <h1>Browser playtest</h1>
-    <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
+    <header><Logo/><ThemeToggle/></header>
+    <div className="studio-hero bg-hero">
+      <div>
+        <h1>Browser playtest</h1>
+        <p>Step through an environment and inspect each observation and reward.</p>
+        <a href="#playtest">Open playtest ↓</a>
+      </div>
+      <HeroScene/>
+    </div>
+    <div id="playtest" className="grid gap-5 md:grid-cols-[3fr_2fr]">
       <section><label>Environment<select aria-label="Environment" value={env} disabled={busy || running} onChange={e => {
         const key = e.target.value;
-        setEnv(key); setAction("random"); setRoom(null); setReport([]); void command("reset", key);
+        setEnv(key); setAction("random"); setRoom(null); setReturns([]); setReport([]); void command("reset", key);
       }}>{Object.entries(choices).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       <div className="preview">{room?.frame
         ? <img alt="Current environment frame" src={room.frame}/>
@@ -89,6 +104,11 @@ function Studio() {
       }}>Run Environment Doctor</button>
       {report.length > 0 && <ul>{report.map(r => <li key={r.check}><b>{r.check} · {r.level}</b><br/>{r.detail}</li>)}</ul>}
       {error && <p role="alert">{error}</p>}</section>
-    </div></main>;
+    </div>
+    <section className="returns"><h2>Episode return</h2>
+      <LineChart ariaLabel="Cumulative reward by turn" xLabel="Turn" yLabel="Return"
+        series={[{ id: "return", label: "Return", color: "var(--chart-1)", points: returns }]}/>
+    </section>
+  </main>;
 }
 createRoot(document.getElementById("root")!).render(<Studio/>);
