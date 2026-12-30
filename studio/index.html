@@ -2,4 +2,10 @@
 try {
   document.documentElement.classList.toggle("dark", localStorage.getItem("sarsa-theme") !== "light");
 } catch { document.documentElement.classList.add("dark"); }
-</script><title>SARSA · Playtest</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+try {
+  if (sessionStorage.getItem("sarsa-intro") === "1") document.documentElement.dataset.intro = "done";
+} catch { /* Session storage is optional. */ }
+</script><title>SARSA · Playtest</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx">try {
+  if (sessionStorage.getItem("sarsa-intro") === "1") document.documentElement.dataset.intro = "done";
+} catch { /* Session storage is optional. */ }
+</script></body></html>

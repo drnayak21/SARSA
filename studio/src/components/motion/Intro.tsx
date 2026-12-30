@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Logo } from "../brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 
 export const INTRO_MS = 5000;
 const SPLIT_AT = 3500;

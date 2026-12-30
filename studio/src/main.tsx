@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Intro } from "./components/motion/Intro";
+import { Reveal } from "./components/motion/Reveal";
+import { ScrollBall } from "./components/motion/ScrollBall";
 import { Logo } from "./components/brand/Logo";
 import { ThemeToggle } from "./components/layout/ThemeToggle";
 import { HeroScene } from "./components/viz/HeroScene";
@@ -64,6 +67,8 @@ function Studio() {
 
   const canStep = room?.status === "playing" && !busy;
   return <main>
+    <Intro/>
+    <ScrollBall/>
     <header><Logo/><ThemeToggle/></header>
     <div className="studio-hero bg-hero">
       <div>
@@ -105,10 +110,10 @@ function Studio() {
       {report.length > 0 && <ul>{report.map(r => <li key={r.check}><b>{r.check} · {r.level}</b><br/>{r.detail}</li>)}</ul>}
       {error && <p role="alert">{error}</p>}</section>
     </div>
-    <section className="returns"><h2>Episode return</h2>
+    <Reveal><section className="returns"><h2>Episode return</h2>
       <LineChart ariaLabel="Cumulative reward by turn" xLabel="Turn" yLabel="Return"
         series={[{ id: "return", label: "Return", color: "var(--chart-1)", points: returns }]}/>
-    </section>
+    </section></Reveal>
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<Studio/>);
